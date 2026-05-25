@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台灣綠建築｜覆土深度標準</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e1a;
+  --bg2:#0f1528;
+  --bg3:#111b30;
+  --ink:#eef3ff;
+  --ink2:#b8c5e0;
+  --ink3:#7a8bb8;
+  --ink4:#3a4568;
+  --accent:#00d4b8;
+  --accent2:#7ed321;
+  --warn:#ffb800;
+  --danger:#ff4466;
+  --t1:52px; --t2:34px; --t3:21px; --t4:13px;
+  --s1:72px; --s2:48px; --s3:24px; --s4:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Noto Sans TC',sans-serif;overflow:hidden}
+
+/* ── Progress bar ── */
+#progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s ease;z-index:99}
+
+/* ── Section tag ── */
+#section-tag{position:fixed;top:18px;left:28px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--accent);opacity:.8;z-index:99;text-transform:uppercase}
+
+/* ── Page info ── */
+#pageInfo{position:fixed;bottom:22px;right:32px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink3);z-index:99}
+
+/* ── Hint ── */
+#hint{position:fixed;bottom:22px;left:32px;font-size:11px;color:var(--ink4);z-index:99;letter-spacing:1px}
+
+/* ── Slide ── */
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:80px 100px;opacity:0;pointer-events:none;transition:opacity .55s ease,transform .55s ease;transform:translateY(18px);overflow:hidden}
+.slide.active{opacity:1;pointer-events:auto;transform:translateY(0)}
+.slide-inner{width:100%;max-width:1300px}
+
+/* ══════════════════════════════════
+   SLIDE 1 — COVER
+══════════════════════════════════ */
+.cover-bg{position:absolute;inset:0;overflow:hidden}
+.leaf-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(5,1fr);gap:2px;opacity:.12}
+.leaf-cell{background:linear-gradient(135deg,var(--accent2),var(--accent));border-radius:40% 60% 60% 40%/40% 40% 60% 60%}
+.cover-overlay{position:absolute;inset:0;background:linear-gradient(160deg,rgba(10,14,26,.7) 0%,rgba(10,14,26,.95) 100%)}
+.cover-accent-line{position:absolute;left:100px;top:50%;transform:translateY(-50%);width:4px;height:180px;background:linear-gradient(to bottom,var(--accent),var(--accent2));border-radius:2px}
+.cover-content{position:relative;z-index:2}
+.cover-kicker{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:4px;color:var(--accent);margin-bottom:24px;opacity:.9}
+.cover-title{font-size:var(--t1);font-weight:900;line-height:1.15;margin-bottom:20px;background:linear-gradient(135deg,#fff 40%,var(--accent) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.cover-sub{font-size:18px;color:var(--ink2);max-width:620px;line-height:1.7;margin-bottom:40px}
+.cover-badge{display:inline-flex;align-items:center;gap:10px;background:rgba(0,212,184,.12);border:1px solid rgba(0,212,184,.3);border-radius:40px;padding:10px 20px;font-size:13px;color:var(--accent)}
+.cover-badge svg{width:16px;height:16px;fill:var(--accent)}
+.cover-dots{position:absolute;right:120px;top:50%;transform:translateY(-50%);display:grid;grid-template-columns:repeat(5,1fr);gap:12px;opacity:.2}
+.cover-dots span{display:block;width:8px;height:8px;background:var(--accent);border-radius:50%}
+
+/* ══════════════════════════════════
+   SLIDE 2 — 法規依據
+══════════════════════════════════ */
+.page-kicker{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:3px;color:var(--accent);margin-bottom:12px}
+.page-title{font-size:var(--t2);font-weight:900;margin-bottom:36px;line-height:1.2}
+.page-title span{color:var(--accent)}
+.law-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:28px}
+.law-card{background:var(--bg3);border:1px solid var(--ink4);border-radius:16px;padding:28px 24px;position:relative;overflow:hidden;transition:border-color .3s,transform .3s}
+.law-card:hover{border-color:var(--accent);transform:translateY(-4px)}
+.law-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.law-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:2px;margin-bottom:10px}
+.law-name{font-size:16px;font-weight:700;margin-bottom:10px;line-height:1.4;color:var(--ink)}
+.law-org{font-size:13px;color:var(--accent2);margin-bottom:12px;font-weight:700}
+.law-scope{font-size:13px;color:var(--ink3);line-height:1.6}
+.note-box{background:rgba(0,212,184,.08);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 18px;font-size:14px;color:var(--ink2)}
+.note-box strong{color:var(--accent)}
+
+/* ══════════════════════════════════
+   SLIDE 3 — 法定空地
+══════════════════════════════════ */
+.split-layout{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.plant-visual{display:flex;flex-direction:column;gap:16px}
+.plant-bar-wrap{display:flex;flex-direction:column;gap:6px}
+.plant-bar-label{font-size:14px;color:var(--ink2);font-weight:700}
+.plant-bar-bg{height:48px;background:rgba(255,255,255,.05);border-radius:10px;overflow:hidden;position:relative}
+.plant-bar{height:100%;border-radius:10px;display:flex;align-items:center;padding-left:16px;font-size:15px;font-weight:700;font-family:'JetBrains Mono',monospace;transition:width 1s ease}
+.bar-tree{background:linear-gradient(90deg,#1a6b3a,var(--accent2));width:100%}
+.bar-shrub{background:linear-gradient(90deg,#2a7a2a,#5cb85c);width:40%}
+.bar-grass{background:linear-gradient(90deg,#3a5a1a,#8bc34a);width:20%}
+.depth-table{width:100%}
+.depth-row{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--ink4);gap:20px;transition:background .2s}
+.depth-row:hover{background:rgba(0,212,184,.05)}
+.depth-row:last-child{border-bottom:none}
+.depth-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.depth-info{flex:1}
+.depth-plant{font-size:15px;font-weight:700;margin-bottom:4px}
+.depth-sub{font-size:12px;color:var(--ink3)}
+.depth-val{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--accent);white-space:nowrap}
+
+/* ══════════════════════════════════
+   SLIDE 4 — 屋頂 & 立體綠化
+══════════════════════════════════ */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.location-card{background:var(--bg3);border-radius:16px;padding:28px;border:1px solid var(--ink4);overflow:hidden;position:relative}
+.location-card::after{content:'';position:absolute;bottom:-30px;right:-30px;width:100px;height:100px;border-radius:50%;opacity:.08}
+.location-roof::after{background:var(--accent)}
+.location-wall::after{background:var(--accent2)}
+.location-icon{font-size:32px;margin-bottom:14px}
+.location-title{font-size:19px;font-weight:900;margin-bottom:6px}
+.location-sub{font-size:12px;color:var(--ink3);margin-bottom:20px;letter-spacing:1px}
+.mini-depth-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.mini-depth-row:last-child{border-bottom:none}
+.mini-plant{font-size:14px;color:var(--ink2)}
+.mini-val{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700}
+.highlight-note{margin-top:20px;background:rgba(0,212,184,.1);border-radius:8px;padding:12px 16px;font-size:13px;color:var(--accent);display:flex;align-items:center;gap:8px}
+
+/* ══════════════════════════════════
+   SLIDE 5 — 覆土深度對照
+══════════════════════════════════ */
+.matrix-table{width:100%;border-collapse:collapse;margin-top:8px}
+.matrix-table th{background:rgba(0,212,184,.12);color:var(--accent);font-size:13px;font-weight:700;letter-spacing:1px;padding:14px 18px;text-align:left;border-bottom:2px solid rgba(0,212,184,.3)}
+.matrix-table td{padding:16px 18px;font-size:14px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
+.matrix-table tr:last-child td{border-bottom:none}
+.matrix-table tr:hover td{background:rgba(255,255,255,.03)}
+.depth-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;padding:6px 14px;border-radius:20px;white-space:nowrap}
+.badge-high{background:rgba(126,211,33,.15);color:var(--accent2);border:1px solid rgba(126,211,33,.3)}
+.badge-mid{background:rgba(0,212,184,.12);color:var(--accent);border:1px solid rgba(0,212,184,.25)}
+.badge-low{background:rgba(255,184,0,.12);color:var(--warn);border:1px solid rgba(255,184,0,.25)}
+.badge-no{background:rgba(255,68,102,.12);color:var(--danger);border:1px solid rgba(255,68,102,.25)}
+.class-tag{font-size:13px;color:var(--ink3)}
+
+/* ══════════════════════════════════
+   SLIDE 6 — 固碳當量
+══════════════════════════════════ */
+.carbon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.carbon-card{background:var(--bg3);border-radius:14px;padding:20px 16px;border:1px solid var(--ink4);text-align:center;transition:all .3s;cursor:default}
+.carbon-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,212,184,.15)}
+.carbon-icon{font-size:28px;margin-bottom:10px}
+.carbon-val{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;line-height:1;margin-bottom:6px}
+.carbon-bar-wrap{height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin:8px 0 10px}
+.carbon-bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.carbon-name{font-size:12px;color:var(--ink2);line-height:1.4}
+.carbon-depth{font-size:11px;color:var(--ink3);margin-top:6px}
+
+/* ══════════════════════════════════
+   SLIDE 7 — 注意事項
+══════════════════════════════════ */
+.notes-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:8px}
+.note-card{background:var(--bg3);border-radius:14px;padding:24px 22px;border:1px solid var(--ink4);display:flex;gap:16px;align-items:flex-start;transition:border-color .3s}
+.note-card:hover{border-color:var(--accent2)}
+.note-card.full{grid-column:span 2}
+.note-num{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;color:var(--accent2);opacity:.5;flex-shrink:0;line-height:1}
+.note-content h3{font-size:16px;font-weight:700;margin-bottom:6px}
+.note-content p{font-size:13px;color:var(--ink2);line-height:1.6}
+.cta-strip{margin-top:24px;background:linear-gradient(135deg,rgba(0,212,184,.12),rgba(126,211,33,.12));border:1px solid rgba(0,212,184,.25);border-radius:12px;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.cta-text{font-size:15px;color:var(--ink);font-weight:700}
+.cta-text span{color:var(--accent)}
+.cta-tag{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:2px;background:rgba(0,212,184,.1);padding:6px 14px;border-radius:20px;white-space:nowrap}
+
+/* ── Navigation areas ── */
+.nav-left,.nav-right{position:fixed;top:0;height:100%;width:20%;z-index:10;cursor:pointer}
+.nav-left{left:0}
+.nav-right{right:0}
+</style>
+</head>
+<body>
+
+<div id="progress" style="width:14.28%"></div>
+<div id="section-tag">— 引起動機 —</div>
+<div id="pageInfo">1 / 7</div>
+<div id="hint">← → 切換頁面 &nbsp;|&nbsp; F 全螢幕</div>
+<div class="nav-left" onclick="prev()"></div>
+<div class="nav-right" onclick="next()"></div>
+
+<!-- ══ SLIDE 1 ══ -->
+<section class="slide active" data-slide="1" data-section="引起動機">
+  <div class="cover-bg">
+    <div class="leaf-grid" id="leafGrid"></div>
+    <div class="cover-overlay"></div>
+  </div>
+  <div class="cover-accent-line"></div>
+  <div class="slide-inner cover-content">
+    <div class="cover-kicker">EEWH GREEN BUILDING STANDARD</div>
+    <h1 class="cover-title">台灣綠建築<br>覆土深度標準</h1>
+    <p class="cover-sub">依據 EEWH 綠建築評估系統及建築基地綠化設計技術規範，整理各植物類別在不同位置的最小覆土深度規定。</p>
+    <div class="cover-badge">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+      共 7 頁簡報 &nbsp;|&nbsp; 內政部建築研究所依據
+    </div>
+  </div>
+  <div class="cover-dots" id="coverDots"></div>
+</section>
+
+<!-- ══ SLIDE 2 ══ -->
+<section class="slide" data-slide="2" data-section="引起動機">
+  <div class="slide-inner">
+    <div class="page-kicker">LAW BASIS</div>
+    <h2 class="page-title">三大<span>法規依據</span></h2>
+    <div class="law-grid">
+      <div class="law-card">
+        <div class="law-num">REG 01</div>
+        <div class="law-name">《建築基地綠化設計技術規範》</div>
+        <div class="law-org">主管：內政部</div>
+        <div class="law-scope">全國適用基準，規定各類植物覆土深度、最小樹穴面積，人工地盤須進行合格檢討。</div>
+      </div>
+      <div class="law-card">
+        <div class="law-num">REG 02</div>
+        <div class="law-name">《臺北市新建建築物綠化實施規則》</div>
+        <div class="law-org">主管：臺北市政府</div>
+        <div class="law-scope">較全國標準嚴格，喬木地面覆土要求高達 150 cm，設計時須以地方規定為準。</div>
+      </div>
+      <div class="law-card">
+        <div class="law-num">REG 03</div>
+        <div class="law-name">《綠建築解說與評估手冊》</div>
+        <div class="law-org">主管：內政部建築研究所</div>
+        <div class="law-scope">EEWH 綠建築標章申請依據，定義固碳當量計算方式及各指標合格標準。</div>
+      </div>
+    </div>
+    <div class="note-box">
+      <strong>▶ 重要原則：</strong>種植於<strong>自然土層</strong>者，免檢討覆土深度；<strong>人工地盤、屋頂、陽台</strong>則一律須符合規定最小覆土深度。
+    </div>
+  </div>
+</section>
+
+<!-- ══ SLIDE 3 ══ -->
+<section class="slide" data-slide="3" data-section="維持注意">
+  <div class="slide-inner">
+    <div class="page-kicker">GROUND LEVEL</div>
+    <h2 class="page-title">法定空地<span>覆土深度</span></h2>
+    <div class="split-layout">
+      <div class="plant-visual">
+        <div class="plant-bar-wrap">
+          <div class="plant-bar-label">🌳 喬木類、棕櫚類</div>
+          <div class="plant-bar-bg"><div class="plant-bar bar-tree" style="width:100%">150 cm</div></div>
+        </div>
+        <div class="plant-bar-wrap">
+          <div class="plant-bar-label">🌿 灌木類</div>
+          <div class="plant-bar-bg"><div class="plant-bar bar-shrub" style="width:40%">60 cm</div></div>
+        </div>
+        <div class="plant-bar-wrap">
+          <div class="plant-bar-label">🌱 藤蔓、草花、地被、草皮</div>
+          <div class="plant-bar-bg"><div class="plant-bar bar-grass" style="width:20%">30 cm</div></div>
+        </div>
+        <div style="margin-top:16px;padding:16px;background:rgba(0,212,184,.07);border-radius:10px;font-size:13px;color:var(--ink2);line-height:1.7">
+          ➤ 深度越深，固碳效益越高<br>➤ 喬木是草皮的 <span style="color:var(--accent2);font-weight:700">5 倍</span>覆土需求<br>➤ 種越高大的植物，結構荷重越需提前規劃
+        </div>
+      </div>
+      <div class="depth-table">
+        <div class="depth-row">
+          <div class="depth-icon" style="background:rgba(30,107,58,.25)">🌳</div>
+          <div class="depth-info">
+            <div class="depth-plant">喬木類、棕櫚類</div>
+            <div class="depth-sub">大喬木、小喬木、針葉、疏葉</div>
+          </div>
+          <div class="depth-val">150 cm+</div>
+        </div>
+        <div class="depth-row">
+          <div class="depth-icon" style="background:rgba(42,122,42,.2)">🌿</div>
+          <div class="depth-info">
+            <div class="depth-plant">灌木類</div>
+            <div class="depth-sub">每㎡栽植 2 株以上</div>
+          </div>
+          <div class="depth-val" style="color:var(--accent2)">60 cm+</div>
+        </div>
+        <div class="depth-row">
+          <div class="depth-icon" style="background:rgba(58,90,26,.2)">🌱</div>
+          <div class="depth-info">
+            <div class="depth-plant">藤蔓、草花、地被、草皮</div>
+            <div class="depth-sub">蔓藤類、多年生地被</div>
+          </div>
+          <div class="depth-val" style="color:var(--warn)">30 cm+</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SLIDE 4 ══ -->
+<section class="slide" data-slide="4" data-section="維持注意">
+  <div class="slide-inner">
+    <div class="page-kicker">ARTIFICIAL PLATFORM</div>
+    <h2 class="page-title">屋頂 & 立體綠化<span>覆土深度</span></h2>
+    <div class="two-col">
+      <div class="location-card location-roof">
+        <div class="location-icon">🏠</div>
+        <div class="location-title" style="color:var(--accent)">屋頂平臺</div>
+        <div class="location-sub">頂樓 / 屋頂花園 / 防空避難室頂版</div>
+        <div class="mini-depth-row">
+          <span class="mini-plant">🌳 喬木類、棕櫚類</span>
+          <span class="mini-val" style="color:var(--accent)">70 cm+</span>
+        </div>
+        <div class="mini-depth-row">
+          <span class="mini-plant">🌿 灌木類</span>
+          <span class="mini-val" style="color:var(--accent2)">40 cm+</span>
+        </div>
+        <div class="mini-depth-row">
+          <span class="mini-plant">🌱 藤蔓、草花、地被、草皮</span>
+          <span class="mini-val" style="color:var(--warn)">10 cm+</span>
+        </div>
+        <div class="highlight-note">📌 喬木覆土比地面少，但結構荷重需特別計算</div>
+      </div>
+      <div class="location-card location-wall">
+        <div class="location-icon">🏢</div>
+        <div class="location-title" style="color:var(--accent2)">立體綠化設施</div>
+        <div class="location-sub">陽台 / 外牆 / 人工地盤 / 露臺</div>
+        <div class="mini-depth-row">
+          <span class="mini-plant">🌳 喬木類、棕櫚類</span>
+          <span class="mini-val" style="color:var(--accent)">70 cm+</span>
+        </div>
+        <div class="mini-depth-row">
+          <span class="mini-plant">🌿 灌木類</span>
+          <span class="mini-val" style="color:var(--accent2)">40 cm+</span>
+        </div>
+        <div class="mini-depth-row">
+          <span class="mini-plant">🌱 藤蔓、草花、地被、草皮</span>
+          <span class="mini-val" style="color:var(--warn)">10 cm+</span>
+        </div>
+        <div class="highlight-note" style="background:rgba(126,211,33,.1);color:var(--accent2)">📌 與屋頂標準相同，垂直綠化有效提升固碳量</div>
+      </div>
+    </div>
+    <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+      <div style="background:var(--bg3);border-radius:10px;padding:14px 18px;border-left:3px solid var(--danger);font-size:13px;color:var(--ink2)">
+        ❌ <strong style="color:var(--ink)">地下室頂版</strong>若作為人工地盤種植，需符合屋頂覆土標準
+      </div>
+      <div style="background:var(--bg3);border-radius:10px;padding:14px 18px;border-left:3px solid var(--accent2);font-size:13px;color:var(--ink2)">
+        ✅ <strong style="color:var(--ink)">自然土層</strong>種植不受限制，固碳效益最大化
+      </div>
+      <div style="background:var(--bg3);border-radius:10px;padding:14px 18px;border-left:3px solid var(--accent);font-size:13px;color:var(--ink2)">
+        ⭐ <strong style="color:var(--ink)">新技術認定</strong>可依建研所評定數據，採用較寬鬆覆土深度
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SLIDE 5 ══ -->
+<section class="slide" data-slide="5" data-section="維持注意">
+  <div class="slide-inner">
+    <div class="page-kicker">CROSS REFERENCE</div>
+    <h2 class="page-title">覆土深度 × <span>可種植物對照</span></h2>
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th>覆土深度</th>
+          <th>屋頂／人工地盤可種植物</th>
+          <th>可計入固碳類別</th>
+          <th>代表植物</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="depth-badge badge-high">≥ 70 cm</span></td>
+          <td style="color:var(--ink)">喬木、棕櫚、灌木、草皮 <span style="color:var(--accent2);font-size:12px">全部</span></td>
+          <td><span class="class-tag">第二～七類均可</span></td>
+          <td style="font-size:13px;color:var(--ink3)">闊葉大喬木、棕櫚類</td>
+        </tr>
+        <tr>
+          <td><span class="depth-badge badge-mid">40 ～ 69 cm</span></td>
+          <td style="color:var(--ink)">灌木、蔓藤、草皮</td>
+          <td><span class="class-tag">第五～七類</span></td>
+          <td style="font-size:13px;color:var(--ink3)">灌木、多年生蔓藤</td>
+        </tr>
+        <tr>
+          <td><span class="depth-badge badge-low">10 ～ 39 cm</span></td>
+          <td style="color:var(--ink)">草皮、地被、草花</td>
+          <td><span class="class-tag">第七類（0.20）</span></td>
+          <td style="font-size:13px;color:var(--ink3)">草皮、花圃、地被</td>
+        </tr>
+        <tr>
+          <td><span class="depth-badge badge-no">＜ 10 cm</span></td>
+          <td style="color:var(--danger)">不符合計入條件</td>
+          <td style="color:var(--danger);font-weight:700">不計入</td>
+          <td style="font-size:13px;color:var(--ink3)">—</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:20px;background:rgba(255,184,0,.08);border-left:3px solid var(--warn);border-radius:0 10px 10px 0;padding:14px 20px;font-size:14px;color:var(--ink2)">
+      ⚠️ <strong style="color:var(--ink)">降級計算原則：</strong>覆土深度不足以種喬木，即使實際種了喬木，仍只能按<strong style="color:var(--warn)">實際可達覆土深度</strong>對應的較低類別計算固碳量。
+    </div>
+  </div>
+</section>
+
+<!-- ══ SLIDE 6 ══ -->
+<section class="slide" data-slide="6" data-section="維持注意">
+  <div class="slide-inner">
+    <div class="page-kicker">CARBON FIXATION</div>
+    <h2 class="page-title">七大植物<span>固碳當量</span></h2>
+    <p style="font-size:14px;color:var(--ink3);margin-bottom:24px">單位：kg CO₂ / m² · 年（基準：植物從樹苗至成樹 40 年間每平方公尺固定效果）</p>
+    <div class="carbon-grid" id="carbonGrid"></div>
+    <div style="margin-top:20px;display:flex;gap:12px;align-items:center">
+      <div style="height:6px;flex:1;background:linear-gradient(90deg,rgba(255,68,102,.3),rgba(255,184,0,.4),rgba(0,212,184,.5),rgba(126,211,33,.7));border-radius:3px"></div>
+      <span style="font-size:12px;color:var(--ink3);white-space:nowrap">固碳效益由低至高 →</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SLIDE 7 ══ -->
+<section class="slide" data-slide="7" data-section="喚起行動">
+  <div class="slide-inner">
+    <div class="page-kicker">KEY NOTES</div>
+    <h2 class="page-title">重要<span>注意事項</span></h2>
+    <div class="notes-grid">
+      <div class="note-card">
+        <div class="note-num">01</div>
+        <div class="note-content">
+          <h3>自然土層免檢討</h3>
+          <p>種於天然地面土壤者，覆土深度不受限制，固碳效益計算最有利。</p>
+        </div>
+      </div>
+      <div class="note-card">
+        <div class="note-num">02</div>
+        <div class="note-content">
+          <h3>人工地盤須驗證</h3>
+          <p>屋頂、地下室頂版、陽台等一律需符合規定，設計圖說須附覆土深度檢討。</p>
+        </div>
+      </div>
+      <div class="note-card">
+        <div class="note-num">03</div>
+        <div class="note-content">
+          <h3>覆土不足則降級計算</h3>
+          <p>未達喬木覆土標準，即使種喬木，仍只能以灌木或草皮類計算固碳量，大幅影響得分。</p>
+        </div>
+      </div>
+      <div class="note-card">
+        <div class="note-num">04</div>
+        <div class="note-content">
+          <h3>新技術例外認定</h3>
+          <p>經內政部建築研究所評定為「綠建築新技術」者，覆土深度得依評定數據認定，可能較寬鬆。</p>
+        </div>
+      </div>
+      <div class="note-card full">
+        <div class="note-num">05</div>
+        <div class="note-content">
+          <h3>地方規定優先，臺北市較嚴</h3>
+          <p>各縣市可在國家標準上加嚴。臺北市法定空地喬木要求 150 cm（vs 全國標準），設計前必須確認當地主管機關最新規定。</p>
+        </div>
+      </div>
+    </div>
+    <div class="cta-strip">
+      <div class="cta-text">參考文件：<span>《綠建築解說與評估手冊》</span> — 內政部建築研究所出版，每年更新</div>
+      <div class="cta-tag">EEWH · 綠化量指標</div>
+    </div>
+  </div>
+</section>
+
+<script>
+// ── Data ──
+const carbonData=[
+  {icon:'🌳',val:2.00,name:'生態複層\n（喬木間距≤3.5m）',depth:'≥70cm屋頂 / ≥150cm地面',color:'#7ed321'},
+  {icon:'🌲',val:1.50,name:'闊葉大喬木',depth:'≥70cm屋頂 / ≥150cm地面',color:'#5ab82a'},
+  {icon:'🌴',val:1.00,name:'小喬木\n針葉 / 疏葉',depth:'≥70cm屋頂 / ≥150cm地面',color:'#00d4b8'},
+  {icon:'🌵',val:0.66,name:'棕櫚類',depth:'≥70cm屋頂 / ≥150cm地面',color:'#00b89a'},
+  {icon:'🌿',val:0.50,name:'灌木\n（每㎡≥2株）',depth:'≥40cm屋頂 / ≥60cm地面',color:'#ffb800'},
+  {icon:'🍃',val:0.40,name:'多年生蔓藤',depth:'≥10cm',color:'#ff8c00'},
+  {icon:'🌱',val:0.20,name:'草皮\n花圃 / 地被',depth:'≥10cm',color:'#ff4466'},
+];
+
+// Build carbon grid
+const cg=document.getElementById('carbonGrid');
+carbonData.forEach(d=>{
+  const pct=d.val/2*100;
+  cg.innerHTML+=`<div class="carbon-card">
+    <div class="carbon-icon">${d.icon}</div>
+    <div class="carbon-val" style="color:${d.color}">${d.val.toFixed(2)}</div>
+    <div class="carbon-bar-wrap"><div class="carbon-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,${d.color}66,${d.color})"></div></div>
+    <div class="carbon-name">${d.name.replace(/\n/g,'<br>')}</div>
+    <div class="carbon-depth">${d.depth}</div>
+  </div>`;
+});
+
+// Build leaf grid
+const lg=document.getElementById('leafGrid');
+for(let i=0;i<40;i++) lg.innerHTML+=`<div class="leaf-cell"></div>`;
+
+// Build cover dots
+const cd=document.getElementById('coverDots');
+for(let i=0;i<25;i++) cd.innerHTML+=`<span></span>`;
+
+// ── Slides logic ──
+const slides=document.querySelectorAll('.slide');
+const total=slides.length;
+let cur=0;
+
+function goTo(n){
+  slides[cur].classList.remove('active');
+  cur=Math.max(0,Math.min(n,total-1));
+  slides[cur].classList.add('active');
+  const s=slides[cur];
+  document.getElementById('progress').style.width=((cur+1)/total*100)+'%';
+  document.getElementById('pageInfo').textContent=(cur+1)+' / '+total;
+  document.getElementById('section-tag').textContent='— '+s.dataset.section+' —';
+}
+function next(){goTo(cur+1)}
+function prev(){goTo(cur-1)}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ') next();
+  else if(e.key==='ArrowLeft') prev();
+  else if(e.key.toLowerCase()==='f') document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+});
+</script>
+</body>
+</html>
