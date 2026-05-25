@@ -474,7 +474,9 @@ const carbonData=[
 
 // Build carbon grid
 const cg=document.getElementById('carbonGrid');
+if(!cg){ console.warn('carbonGrid not found'); }
 carbonData.forEach(d=>{
+  if(!cg) return;
   const pct=d.val/2*100;
   cg.innerHTML+=`<div class="carbon-card">
     <div class="carbon-icon">${d.icon}</div>
@@ -485,13 +487,13 @@ carbonData.forEach(d=>{
   </div>`;
 });
 
-// Build leaf grid
+// Build leaf grid (may have been replaced by image)
 const lg=document.getElementById('leafGrid');
-for(let i=0;i<40;i++) lg.innerHTML+=`<div class="leaf-cell"></div>`;
+if(lg) for(let i=0;i<40;i++) lg.innerHTML+=`<div class="leaf-cell"></div>`;
 
-// Build cover dots
+// Build cover dots (may have been replaced by image)
 const cd=document.getElementById('coverDots');
-for(let i=0;i<25;i++) cd.innerHTML+=`<span></span>`;
+if(cd) for(let i=0;i<25;i++) cd.innerHTML+=`<span></span>`;
 
 // ── Slides logic ──
 const slides=document.querySelectorAll('.slide');
